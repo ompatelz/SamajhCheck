@@ -1,0 +1,412 @@
+[
+  {
+    "id": "U01",
+    "objective_id": "U",
+    "stage": "initial",
+    "kind": "compare_number",
+    "left": "1/6",
+    "right": "1/8",
+    "expected": "gt",
+    "prompt_en": "Compare 1/6 and 1/8. Which is larger, or are they equal? Explain why.",
+    "prompt_hi": "1/6 aur 1/8 mein kaun bada hai, ya dono barabar hain? Apna reason batao.",
+    "visual_rule": "Equal-width strips with denominator equal divisions; shade numerator parts. Hide worked strip in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "U02",
+    "objective_id": "U",
+    "stage": "probe",
+    "kind": "compare_number",
+    "left": "1/4",
+    "right": "1/2",
+    "expected": "lt",
+    "prompt_en": "Compare 1/4 and 1/2. Which is larger, or are they equal? Explain why.",
+    "prompt_hi": "1/4 aur 1/2 mein kaun bada hai, ya dono barabar hain? Apna reason batao.",
+    "visual_rule": "Equal-width strips with denominator equal divisions; shade numerator parts. Hide worked strip in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "U03",
+    "objective_id": "U",
+    "stage": "repair",
+    "kind": "compare_number",
+    "left": "1/3",
+    "right": "1/6",
+    "expected": "gt",
+    "prompt_en": "Compare 1/3 and 1/6. Which is larger, or are they equal? Explain why.",
+    "prompt_hi": "1/3 aur 1/6 mein kaun bada hai, ya dono barabar hain? Apna reason batao.",
+    "visual_rule": "Equal-width strips with denominator equal divisions; shade numerator parts. Hide worked strip in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "U04",
+    "objective_id": "U",
+    "stage": "transfer",
+    "kind": "compare_number",
+    "left": "1/5",
+    "right": "1/7",
+    "expected": "gt",
+    "prompt_en": "Compare 1/5 and 1/7. Which is larger, or are they equal? Explain why.",
+    "prompt_hi": "1/5 aur 1/7 mein kaun bada hai, ya dono barabar hain? Apna reason batao.",
+    "visual_rule": "Equal-width strips with denominator equal divisions; shade numerator parts. Hide worked strip in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "U05",
+    "objective_id": "U",
+    "stage": "transfer",
+    "kind": "compare_number",
+    "left": "1/9",
+    "right": "1/3",
+    "expected": "lt",
+    "prompt_en": "Compare 1/9 and 1/3. Which is larger, or are they equal? Explain why.",
+    "prompt_hi": "1/9 aur 1/3 mein kaun bada hai, ya dono barabar hain? Apna reason batao.",
+    "visual_rule": "Equal-width strips with denominator equal divisions; shade numerator parts. Hide worked strip in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "U06",
+    "objective_id": "U",
+    "stage": "transfer",
+    "kind": "compare_number",
+    "left": "1/4",
+    "right": "1/4",
+    "expected": "eq",
+    "prompt_en": "Compare 1/4 and 1/4. Which is larger, or are they equal? Explain why.",
+    "prompt_hi": "1/4 aur 1/4 mein kaun bada hai, ya dono barabar hain? Apna reason batao.",
+    "visual_rule": "Equal-width strips with denominator equal divisions; shade numerator parts. Hide worked strip in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "U07",
+    "objective_id": "U",
+    "stage": "transfer",
+    "kind": "compare_number",
+    "left": "1/5",
+    "right": "1/3",
+    "expected": "lt",
+    "prompt_en": "Compare 1/5 and 1/3. Which is larger, or are they equal? Explain why.",
+    "prompt_hi": "1/5 aur 1/3 mein kaun bada hai, ya dono barabar hain? Apna reason batao.",
+    "visual_rule": "Equal-width strips with denominator equal divisions; shade numerator parts. Hide worked strip in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "U08",
+    "objective_id": "U",
+    "stage": "transfer",
+    "kind": "compare_number",
+    "left": "1/2",
+    "right": "1/9",
+    "expected": "gt",
+    "prompt_en": "Compare 1/2 and 1/9. Which is larger, or are they equal? Explain why.",
+    "prompt_hi": "1/2 aur 1/9 mein kaun bada hai, ya dono barabar hain? Apna reason batao.",
+    "visual_rule": "Equal-width strips with denominator equal divisions; shade numerator parts. Hide worked strip in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "P01",
+    "objective_id": "P",
+    "stage": "initial",
+    "kind": "selected_fraction",
+    "areas": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "selected": [
+      0
+    ],
+    "expected": "1/4",
+    "prompt_en": "What fraction of this rectangle is selected? Give your reason. You may use the unit-square grid.",
+    "prompt_hi": "Is rectangle ka kitna fraction select hua hai? Reason batao. Unit-square grid use kar sakte ho.",
+    "visual_rule": "Equal-height rectangle split into widths proportional to areas; provide countable unit squares and outlined selected regions. Do not show computed fraction.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "P02",
+    "objective_id": "P",
+    "stage": "probe",
+    "kind": "selected_fraction",
+    "areas": [
+      1,
+      1,
+      2,
+      4
+    ],
+    "selected": [
+      0
+    ],
+    "expected": "1/8",
+    "prompt_en": "What fraction of this rectangle is selected? Give your reason. You may use the unit-square grid.",
+    "prompt_hi": "Is rectangle ka kitna fraction select hua hai? Reason batao. Unit-square grid use kar sakte ho.",
+    "visual_rule": "Equal-height rectangle split into widths proportional to areas; provide countable unit squares and outlined selected regions. Do not show computed fraction.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "P03",
+    "objective_id": "P",
+    "stage": "repair",
+    "kind": "selected_fraction",
+    "areas": [
+      1,
+      1,
+      2,
+      4
+    ],
+    "selected": [
+      2
+    ],
+    "expected": "1/4",
+    "prompt_en": "What fraction of this rectangle is selected? Give your reason. You may use the unit-square grid.",
+    "prompt_hi": "Is rectangle ka kitna fraction select hua hai? Reason batao. Unit-square grid use kar sakte ho.",
+    "visual_rule": "Equal-height rectangle split into widths proportional to areas; provide countable unit squares and outlined selected regions. Do not show computed fraction.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "P04",
+    "objective_id": "P",
+    "stage": "transfer",
+    "kind": "selected_fraction",
+    "areas": [
+      1,
+      2,
+      3
+    ],
+    "selected": [
+      0,
+      1
+    ],
+    "expected": "1/2",
+    "prompt_en": "What fraction of this rectangle is selected? Give your reason. You may use the unit-square grid.",
+    "prompt_hi": "Is rectangle ka kitna fraction select hua hai? Reason batao. Unit-square grid use kar sakte ho.",
+    "visual_rule": "Equal-height rectangle split into widths proportional to areas; provide countable unit squares and outlined selected regions. Do not show computed fraction.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "P05",
+    "objective_id": "P",
+    "stage": "transfer",
+    "kind": "selected_fraction",
+    "areas": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "selected": [
+      0,
+      3
+    ],
+    "expected": "2/5",
+    "prompt_en": "What fraction of this rectangle is selected? Give your reason. You may use the unit-square grid.",
+    "prompt_hi": "Is rectangle ka kitna fraction select hua hai? Reason batao. Unit-square grid use kar sakte ho.",
+    "visual_rule": "Equal-height rectangle split into widths proportional to areas; provide countable unit squares and outlined selected regions. Do not show computed fraction.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "P06",
+    "objective_id": "P",
+    "stage": "transfer",
+    "kind": "selected_fraction",
+    "areas": [
+      3,
+      1,
+      2,
+      2
+    ],
+    "selected": [
+      0,
+      1
+    ],
+    "expected": "1/2",
+    "prompt_en": "What fraction of this rectangle is selected? Give your reason. You may use the unit-square grid.",
+    "prompt_hi": "Is rectangle ka kitna fraction select hua hai? Reason batao. Unit-square grid use kar sakte ho.",
+    "visual_rule": "Equal-height rectangle split into widths proportional to areas; provide countable unit squares and outlined selected regions. Do not show computed fraction.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "P07",
+    "objective_id": "P",
+    "stage": "transfer",
+    "kind": "selected_fraction",
+    "areas": [
+      1,
+      3,
+      4
+    ],
+    "selected": [
+      1
+    ],
+    "expected": "3/8",
+    "prompt_en": "What fraction of this rectangle is selected? Give your reason. You may use the unit-square grid.",
+    "prompt_hi": "Is rectangle ka kitna fraction select hua hai? Reason batao. Unit-square grid use kar sakte ho.",
+    "visual_rule": "Equal-height rectangle split into widths proportional to areas; provide countable unit squares and outlined selected regions. Do not show computed fraction.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "P08",
+    "objective_id": "P",
+    "stage": "transfer",
+    "kind": "selected_fraction",
+    "areas": [
+      2,
+      2,
+      4,
+      8
+    ],
+    "selected": [
+      3
+    ],
+    "expected": "1/2",
+    "prompt_en": "What fraction of this rectangle is selected? Give your reason. You may use the unit-square grid.",
+    "prompt_hi": "Is rectangle ka kitna fraction select hua hai? Reason batao. Unit-square grid use kar sakte ho.",
+    "visual_rule": "Equal-height rectangle split into widths proportional to areas; provide countable unit squares and outlined selected regions. Do not show computed fraction.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "W01",
+    "objective_id": "W",
+    "stage": "initial",
+    "kind": "compare_quantity",
+    "left": "1/2",
+    "whole_left": 100,
+    "right": "1/3",
+    "whole_right": 300,
+    "expected": "lt",
+    "prompt_en": "Compare the mass of 1/2 of a 100 g roti with 1/3 of a 300 g roti. Which portion has more mass, or are they equal? Explain.",
+    "prompt_hi": "100 gram roti ka 1/2 aur 300 gram roti ka 1/3: kis portion ka mass zyada hai, ya barabar hai? Reason batao.",
+    "visual_rule": "Numerical gram labels must remain visible; avoid using apparent screen size to imply an unstated mass. Do not show solved portion masses in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "W02",
+    "objective_id": "W",
+    "stage": "probe",
+    "kind": "compare_quantity",
+    "left": "1/2",
+    "whole_left": 200,
+    "right": "1/4",
+    "whole_right": 400,
+    "expected": "eq",
+    "prompt_en": "Compare the mass of 1/2 of a 200 g roti with 1/4 of a 400 g roti. Which portion has more mass, or are they equal? Explain.",
+    "prompt_hi": "200 gram roti ka 1/2 aur 400 gram roti ka 1/4: kis portion ka mass zyada hai, ya barabar hai? Reason batao.",
+    "visual_rule": "Numerical gram labels must remain visible; avoid using apparent screen size to imply an unstated mass. Do not show solved portion masses in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "W03",
+    "objective_id": "W",
+    "stage": "repair",
+    "kind": "compare_quantity",
+    "left": "1/2",
+    "whole_left": 120,
+    "right": "1/3",
+    "whole_right": 120,
+    "expected": "gt",
+    "prompt_en": "Compare the mass of 1/2 of a 120 g roti with 1/3 of a 120 g roti. Which portion has more mass, or are they equal? Explain.",
+    "prompt_hi": "120 gram roti ka 1/2 aur 120 gram roti ka 1/3: kis portion ka mass zyada hai, ya barabar hai? Reason batao.",
+    "visual_rule": "Numerical gram labels must remain visible; avoid using apparent screen size to imply an unstated mass. Do not show solved portion masses in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "W04",
+    "objective_id": "W",
+    "stage": "transfer",
+    "kind": "compare_quantity",
+    "left": "1/4",
+    "whole_left": 400,
+    "right": "1/2",
+    "whole_right": 100,
+    "expected": "gt",
+    "prompt_en": "Compare the mass of 1/4 of a 400 g roti with 1/2 of a 100 g roti. Which portion has more mass, or are they equal? Explain.",
+    "prompt_hi": "400 gram roti ka 1/4 aur 100 gram roti ka 1/2: kis portion ka mass zyada hai, ya barabar hai? Reason batao.",
+    "visual_rule": "Numerical gram labels must remain visible; avoid using apparent screen size to imply an unstated mass. Do not show solved portion masses in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "W05",
+    "objective_id": "W",
+    "stage": "transfer",
+    "kind": "compare_quantity",
+    "left": "1/3",
+    "whole_left": 90,
+    "right": "1/2",
+    "whole_right": 80,
+    "expected": "lt",
+    "prompt_en": "Compare the mass of 1/3 of a 90 g roti with 1/2 of a 80 g roti. Which portion has more mass, or are they equal? Explain.",
+    "prompt_hi": "90 gram roti ka 1/3 aur 80 gram roti ka 1/2: kis portion ka mass zyada hai, ya barabar hai? Reason batao.",
+    "visual_rule": "Numerical gram labels must remain visible; avoid using apparent screen size to imply an unstated mass. Do not show solved portion masses in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "W06",
+    "objective_id": "W",
+    "stage": "transfer",
+    "kind": "compare_quantity",
+    "left": "1/2",
+    "whole_left": null,
+    "right": "1/3",
+    "whole_right": null,
+    "expected": "need_sizes",
+    "prompt_en": "Compare the mass of half of one roti with one-third of a different roti. Their total masses are not given. Can you decide which portion has more mass? Explain.",
+    "prompt_hi": "Ek roti ka aadha aur doosri roti ka ek-tihai: total mass nahi diya hai. Kis portion ka mass zyada hai, kya decide kar sakte ho? Reason batao.",
+    "visual_rule": "Numerical gram labels must remain visible; avoid using apparent screen size to imply an unstated mass. Do not show solved portion masses in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "W07",
+    "objective_id": "W",
+    "stage": "transfer",
+    "kind": "compare_quantity",
+    "left": "1/4",
+    "whole_left": 80,
+    "right": "1/8",
+    "whole_right": 160,
+    "expected": "eq",
+    "prompt_en": "Compare the mass of 1/4 of a 80 g roti with 1/8 of a 160 g roti. Which portion has more mass, or are they equal? Explain.",
+    "prompt_hi": "80 gram roti ka 1/4 aur 160 gram roti ka 1/8: kis portion ka mass zyada hai, ya barabar hai? Reason batao.",
+    "visual_rule": "Numerical gram labels must remain visible; avoid using apparent screen size to imply an unstated mass. Do not show solved portion masses in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  },
+  {
+    "id": "W08",
+    "objective_id": "W",
+    "stage": "transfer",
+    "kind": "compare_quantity",
+    "left": "1/3",
+    "whole_left": 150,
+    "right": "1/2",
+    "whole_right": 120,
+    "expected": "lt",
+    "prompt_en": "Compare the mass of 1/3 of a 150 g roti with 1/2 of a 120 g roti. Which portion has more mass, or are they equal? Explain.",
+    "prompt_hi": "150 gram roti ka 1/3 aur 120 gram roti ka 1/2: kis portion ka mass zyada hai, ya barabar hai? Reason batao.",
+    "visual_rule": "Numerical gram labels must remain visible; avoid using apparent screen size to imply an unstated mass. Do not show solved portion masses in independent mode.",
+    "content_version": "1.0",
+    "provenance": "Original prototype item; educator/native-speaker review pending; see SOURCES.md."
+  }
+]

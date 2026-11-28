@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.sqlite3*
+.env
+.env.*
+!.env.example
+test-results/
+*.log
+node_modules/
+ml/data/
+ml/cache/

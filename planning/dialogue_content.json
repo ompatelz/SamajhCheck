@@ -1,0 +1,46 @@
+{
+  "version": "1.0",
+  "status": "Original prototype copy; mathematics educator and Hindi wording review pending",
+  "start": {
+    "hi": "एक छोटा सवाल करेंगे। अपना जवाब बोलकर समझाओ। सही शब्द याद नहीं हैं तो अपने शब्दों में बता सकते हो।",
+    "en": "Let's try one short question. Explain your answer aloud. You can use your own words."
+  },
+  "confirm": {
+    "hi": "मैंने तुम्हारा जवाब ऐसे समझा है। क्या यही कहना चाहते थे? चाहो तो बदल सकते हो।",
+    "en": "This is how I understood your answer. Is that what you meant? You can correct it."
+  },
+  "clarify_reason": {
+    "hi": "यह जवाब क्यों चुना? एक छोटा कारण बताओ, या चित्र पर दिखाओ।",
+    "en": "Why did you choose that answer? Give a short reason, or show it on the picture."
+  },
+  "repair": {
+    "U": {
+      "hi": "बराबर लंबाई की दो पट्टियाँ देखो। पहली को तीन बराबर हिस्सों में, दूसरी को छह में बाँटा है। जब पूरी लंबाई वही रहती है, तो ज़्यादा हिस्से बनाने पर हर हिस्सा छोटा होता है। चित्र में एक हिस्सा चुनकर देखो।",
+      "en": "Look at two strips of equal length. One has three equal parts and the other has six. When the whole length stays the same, dividing it into more equal parts makes each part smaller. Select one part in each strip.",
+      "visual_item_id": "U03"
+    },
+    "P": {
+      "hi": "सिर्फ टुकड़ों की गिनती काफ़ी नहीं है। चुने हुए हिस्से का क्षेत्रफल और पूरे का क्षेत्रफल देखो। यहाँ चुने हिस्से में दो छोटी इकाइयाँ हैं और पूरे में आठ। इसलिए यह दो बटा आठ, यानी एक बटा चार है, भले ही सभी टुकड़े बराबर नहीं हैं।",
+      "en": "Counting pieces alone is not enough. Compare selected area with total area. Here the selected piece has two unit squares out of eight in total, so it is two-eighths, or one-quarter, even though the pieces are unequal.",
+      "visual_item_id": "P03"
+    },
+    "W": {
+      "hi": "एक बटा दो और एक बटा तीन संख्याओं की तुलना की जा सकती है। लेकिन अलग रोटियों के हिस्सों का वज़न जानने के लिए पूरी रोटियों का वज़न भी चाहिए। एक ही वज़न की रोटी का आधा हिस्सा उसके एक-तिहाई से भारी होगा। अलग वज़न की रोटियों के लिए हर हिस्से का वज़न निकालकर तुलना करो।",
+      "en": "We can compare one-half and one-third as numbers. But to compare portions of different rotis by mass, we also need each whole roti's mass. Half of a given roti has more mass than a third of that same roti. For different rotis, calculate each portion's mass before comparing.",
+      "visual_item_id": "W03"
+    }
+  },
+  "independent_start": {
+    "hi": "अब दो नए सवाल अपने आप करके देखो। दोनों के बाद जवाबों पर बात करेंगे। मदद चाहिए तो माँग सकते हो; हम उसे मदद के साथ किया गया प्रयास मानेंगे।",
+    "en": "Now try two fresh questions independently. We will discuss the answers after both. You can still ask for help; we will record that attempt as assisted."
+  },
+  "independent_received": {
+    "hi": "जवाब रिकॉर्ड हो गया। अब अगला सवाल।",
+    "en": "Your answer is recorded. Here is the next question."
+  },
+  "receipt_labels": {
+    "independent_checks_passed": "Correct with consistent reasoning on these two independent checks today",
+    "more_practice_needed": "At least one independent answer showed an error; try targeted practice",
+    "not_enough_independent_evidence": "Not enough clear independent evidence yet; review or continue later"
+  }
+}

@@ -1,0 +1,97 @@
+name: Verify prototype
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: API, mathematics and evidence tests
+        run: python -m pytest -q
+      - name: Original planning reference checks
+        run: python planning/validate.py
+      - name: Live HTTP smoke test
+        run: python tools/smoke.py --timeout 15
+      - name: Set up Node for syntax checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check static/app.js
+          node --check static/voice_controls.js
+          node --check tools/browser_test.cjs
+          node --check tools/voice_regression.cjs
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # GitHub's Ubuntu runner includes Chrome. Do not download a second browser.
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+      BROWSER_EXECUTABLE: /usr/bin/google-chrome
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install test dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          npm ci
+      - name: Verify browser availability
+        run: "$BROWSER_EXECUTABLE --version"
+      - name: Browser learning-flow regression
+        run: npm run test:browser
+      - name: Synthetic speech-handler regression
+        run: npm run test:voice
+
+  optional-ml-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source and tracked policy checkpoint
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-ml.txt
+      - name: Install optional local-model dependencies
+        run: python -m pip install -r requirements.txt -r requirements-ml.txt
+      - name: Verify the tracked tutor-policy model
+        run: python -m pytest -q tests/test_tutor_policy.py
+
+# No provider secrets are required or used. Browser audio recognition and
+# optional real AI/Sarvam calls are outside these automated checks.

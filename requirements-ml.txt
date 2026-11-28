@@ -1,0 +1,3 @@
+# Optional CPU training/inference dependencies. Not required by the learning app.
+numpy>=2.0,<3
+scikit-learn>=1.5,<2

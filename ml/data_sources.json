@@ -1,0 +1,25 @@
+{
+  "dataset": "eth-nlped/mathdial",
+  "revision": "acc3878459e0bd8c04ab840056572f0b8b1abe1f",
+  "source": "Hugging Face author repository",
+  "files": [
+    {
+      "name": "README.md",
+      "url": "https://huggingface.co/datasets/eth-nlped/mathdial/resolve/acc3878459e0bd8c04ab840056572f0b8b1abe1f/README.md",
+      "bytes": 1930,
+      "sha256": "c63e86fd95d4e1fd60cccd78226a27d9e787ad91ed037b353d8e3083a0e5eaeb"
+    },
+    {
+      "name": "train.jsonl",
+      "url": "https://huggingface.co/datasets/eth-nlped/mathdial/resolve/acc3878459e0bd8c04ab840056572f0b8b1abe1f/train.jsonl",
+      "bytes": 7181555,
+      "sha256": "d6135869c02dccf8d14756fa2f0367c5352922bb263ec22dc0eeace4da815d43"
+    },
+    {
+      "name": "test.jsonl",
+      "url": "https://huggingface.co/datasets/eth-nlped/mathdial/resolve/acc3878459e0bd8c04ab840056572f0b8b1abe1f/test.jsonl",
+      "bytes": 1858054,
+      "sha256": "3ec54ee8ab921dc6191bf5e2ee766d4e7916b4264394eb17a6be9b3fe486e50b"
+    }
+  ]
+}

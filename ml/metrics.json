@@ -1,0 +1,246 @@
+{
+  "date": "2026-11-28",
+  "task": "experimental advisory next-teacher-act classification",
+  "random_seed": 20261128,
+  "dataset_license": "CC BY 4.0 per pinned current author HF card; see ATTRIBUTION.md",
+  "dataset": {
+    "dataset": "eth-nlped/mathdial",
+    "revision": "acc3878459e0bd8c04ab840056572f0b8b1abe1f",
+    "source": "Hugging Face author repository",
+    "files": [
+      {
+        "name": "README.md",
+        "url": "https://huggingface.co/datasets/eth-nlped/mathdial/resolve/acc3878459e0bd8c04ab840056572f0b8b1abe1f/README.md",
+        "bytes": 1930,
+        "sha256": "c63e86fd95d4e1fd60cccd78226a27d9e787ad91ed037b353d8e3083a0e5eaeb"
+      },
+      {
+        "name": "train.jsonl",
+        "url": "https://huggingface.co/datasets/eth-nlped/mathdial/resolve/acc3878459e0bd8c04ab840056572f0b8b1abe1f/train.jsonl",
+        "bytes": 7181555,
+        "sha256": "d6135869c02dccf8d14756fa2f0367c5352922bb263ec22dc0eeace4da815d43"
+      },
+      {
+        "name": "test.jsonl",
+        "url": "https://huggingface.co/datasets/eth-nlped/mathdial/resolve/acc3878459e0bd8c04ab840056572f0b8b1abe1f/test.jsonl",
+        "bytes": 1858054,
+        "sha256": "3ec54ee8ab921dc6191bf5e2ee766d4e7916b4264394eb17a6be9b3fe486e50b"
+      }
+    ]
+  },
+  "official_rows": {
+    "train": 2262,
+    "test": 599
+  },
+  "examples": {
+    "train": 8920,
+    "test": 2935
+  },
+  "labels": [
+    "focus",
+    "generic",
+    "probing",
+    "telling"
+  ],
+  "train_label_counts": {
+    "probing": 2241,
+    "generic": 1196,
+    "telling": 1689,
+    "focus": 3794
+  },
+  "test_label_counts": {
+    "focus": 1145,
+    "telling": 550,
+    "generic": 390,
+    "probing": 850
+  },
+  "features": "Question + immediately preceding student response only; no teacher text, act, solution/profile or future turn",
+  "deduplication": {
+    "train": {
+      "duplicate_examples_removed": 64,
+      "conflicting_context_examples_removed": 199
+    },
+    "test": {
+      "duplicate_examples_removed": 24,
+      "conflicting_context_examples_removed": 45
+    }
+  },
+  "skipped_turns": {
+    "train": {
+      "no_immediately_preceding_student": 2720,
+      "unlabelled_teacher": 2
+    },
+    "test": {
+      "no_immediately_preceding_student": 695
+    }
+  },
+  "split_audit": {
+    "official_train_examples_removed_for_test_overlap": 3005,
+    "qid_overlap_after_filter": 0,
+    "question_overlap_after_filter": 0,
+    "context_overlap_after_filter": 0
+  },
+  "training": {
+    "model": "TF-IDF (word unigrams+bigrams) + balanced multinomial logistic regression",
+    "C": 1.0,
+    "max_iter": 300,
+    "features": 15000,
+    "actual_iterations": [
+      71
+    ],
+    "cpu_thread_cap": 2,
+    "hyperparameter_search": false
+  },
+  "test_metrics": {
+    "accuracy": 0.28722316865417374,
+    "macro_f1": 0.2813229220648374,
+    "confusion_matrix": [
+      [
+        283,
+        345,
+        308,
+        209
+      ],
+      [
+        66,
+        172,
+        67,
+        85
+      ],
+      [
+        239,
+        206,
+        257,
+        148
+      ],
+      [
+        102,
+        216,
+        101,
+        131
+      ]
+    ],
+    "classification_report": {
+      "focus": {
+        "precision": 0.4101449275362319,
+        "recall": 0.24716157205240175,
+        "f1-score": 0.3084468664850136,
+        "support": 1145.0
+      },
+      "generic": {
+        "precision": 0.18317358892438765,
+        "recall": 0.441025641025641,
+        "f1-score": 0.2588412340105342,
+        "support": 390.0
+      },
+      "probing": {
+        "precision": 0.3506139154160982,
+        "recall": 0.3023529411764706,
+        "f1-score": 0.32469993682880605,
+        "support": 850.0
+      },
+      "telling": {
+        "precision": 0.2286212914485166,
+        "recall": 0.2381818181818182,
+        "f1-score": 0.23330365093499555,
+        "support": 550.0
+      },
+      "accuracy": 0.28722316865417374,
+      "macro avg": {
+        "precision": 0.2931384308313086,
+        "recall": 0.3071804931090829,
+        "f1-score": 0.2813229220648374,
+        "support": 2935.0
+      },
+      "weighted avg": {
+        "precision": 0.32872817039518376,
+        "recall": 0.28722316865417374,
+        "f1-score": 0.2924809872940994,
+        "support": 2935.0
+      }
+    }
+  },
+  "majority_baseline": {
+    "label": "focus",
+    "accuracy": 0.3901192504258944,
+    "macro_f1": 0.1403186274509804,
+    "confusion_matrix": [
+      [
+        1145,
+        0,
+        0,
+        0
+      ],
+      [
+        390,
+        0,
+        0,
+        0
+      ],
+      [
+        850,
+        0,
+        0,
+        0
+      ],
+      [
+        550,
+        0,
+        0,
+        0
+      ]
+    ],
+    "classification_report": {
+      "focus": {
+        "precision": 0.3901192504258944,
+        "recall": 1.0,
+        "f1-score": 0.5612745098039216,
+        "support": 1145.0
+      },
+      "generic": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 390.0
+      },
+      "probing": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 850.0
+      },
+      "telling": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 550.0
+      },
+      "accuracy": 0.3901192504258944,
+      "macro avg": {
+        "precision": 0.0975298126064736,
+        "recall": 0.25,
+        "f1-score": 0.1403186274509804,
+        "support": 2935.0
+      },
+      "weighted avg": {
+        "precision": 0.15219302955286168,
+        "recall": 0.3901192504258944,
+        "f1-score": 0.21896399104786718,
+        "support": 2935.0
+      }
+    }
+  },
+  "safe_export_prediction_checks": 50,
+  "elapsed_seconds": 3.922,
+  "versions": {
+    "numpy": "2.4.6",
+    "scikit_learn": "1.9.0"
+  },
+  "limitations": [
+    "English dataset with human teachers and LLM-simulated students, not real Hindi/Hinglish pupils",
+    "Observed teacher move is not proof of the optimal intervention",
+    "Lexical baseline, not a generative tutor or mathematical correctness model",
+    "No live app integration; advisory research artifact only",
+    "Single official test evaluation; no calibration or target-population validity established"
+  ]
+}

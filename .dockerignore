@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.venv
+node_modules
+__pycache__
+.pytest_cache
+test-results
+*.sqlite3*
+*.log
+ml/data
+ml/cache

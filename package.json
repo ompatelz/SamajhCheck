@@ -1,0 +1,14 @@
+{
+  "name": "samajhcheck-dev-tools",
+  "private": true,
+  "description": "Optional browser tests and pitch rendering; not required to run SamajhCheck",
+  "scripts": {
+    "test:browser": "node tools/browser_test.cjs",
+    "pitch": "node tools/render_pitch.cjs",
+    "test:voice": "node tools/voice_regression.cjs"
+  },
+  "devDependencies": {
+    "puppeteer": "25.1.0"
+  },
+  "version": "0.2.0"
+}

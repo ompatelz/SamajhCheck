@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "check_groups": {
+    "bank_structure": 31,
+    "authored_answer_keys": 24,
+    "unit_fraction_comparisons": 841,
+    "math_edge_cases": 10,
+    "invalid_math_rejected": 6,
+    "structured_routing_fixtures": 24,
+    "evidence_policy": 17
+  },
+  "total_assertions": 953,
+  "content_items": 24,
+  "synthetic_annotation_fixtures": 24,
+  "scope": "Offline exact math, content structure, structured routing and evidence aggregation only.",
+  "not_tested": [
+    "live speech recognition",
+    "LLM semantic interpretation",
+    "full persistent session state machine",
+    "browser UI",
+    "real users",
+    "educator review",
+    "learning efficacy",
+    "event eligibility"
+  ]
+}

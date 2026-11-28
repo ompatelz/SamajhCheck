@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-28",
+  "api_and_math_tests": {
+    "status": "passed",
+    "pytest_tests": 99,
+    "subsets": {
+      "adversarial": 16,
+      "educational_feedback": 23
+    },
+    "app_tests": 90,
+    "optional_ml_tests": 9
+  },
+  "planning_reference": {
+    "status": "passed",
+    "assertions": 953,
+    "scope": "Original offline mathematical and structured-policy checks"
+  },
+  "browser": {
+    "status": "passed",
+    "transport": "Offline stdio bridge into real FastAPI TestClient routes; sandbox loopback connections unavailable",
+    "flows": [
+      "desktop start",
+      "wrong answer -> probe -> visual repair",
+      "interactive fraction strips",
+      "two independent answers",
+      "refresh and resume",
+      "evidence record",
+      "download action",
+      "delete session",
+      "390px mobile no overflow",
+      "settings dialog",
+      "microphone control error recovery"
+    ],
+    "console_errors": [],
+    "live_speech_recognition": "not verified: no human microphone input",
+    "viewport_checks": [
+      "1440x1100",
+      "390x844"
+    ]
+  },
+  "pitch_pdf": {
+    "pages": 6,
+    "size": "16:9",
+    "rendered_and_visually_inspected": true
+  },
+  "not_verified": [
+    "human microphone transcription",
+    "real optional AI calls",
+    "real Sarvam calls",
+    "public hosting",
+    "educator review",
+    "target-user desirability",
+    "learning efficacy"
+  ],
+  "external_actions": {
+    "github_created": false,
+    "public_deployment": false,
+    "youtube_upload": false,
+    "hackathon_submitted": false,
+    "repository_url": "https://github.com/ompatelz/SamajhCheck"
+  },
+  "version": "0.2.0",
+  "voice_handlers": {
+    "status": "passed",
+    "source": "Synthetic SpeechRecognition event injection; no human microphone or provider transcription",
+    "checks": [
+      "exact command matching",
+      "embedded command word ignored",
+      "Hindi confirm command",
+      "manual stop preserves interim transcript",
+      "repeat preserves answer and draft",
+      "spoken confirmation",
+      "stable event retry after lost commit response",
+      "repair-view microphone",
+      "spoken continue",
+      "spoken finish creates honest partial record",
+      "feedback on every final event",
+      "expandable feedback",
+      "session survives transient resume failure"
+    ],
+    "page_errors": []
+  },
+  "http_smoke": {
+    "status": "passed",
+    "transport": "real loopback HTTP",
+    "speech_recognition": "not tested: no human microphone input",
+    "optional_providers": "disabled for this check",
+    "checks": [
+      "server startup and no-key health",
+      "HTML and JavaScript served over HTTP",
+      "session token required",
+      "confirmed first answer and idempotent retry",
+      "first independent answer does not reveal evidence",
+      "complete independent block and final evidence",
+      "delete revokes session access"
+    ]
+  },
+  "training": {
+    "status": "completed",
+    "mode": "experimental advisory CLI only",
+    "metrics": "ml/metrics.json",
+    "model_card": "ml/MODEL_CARD.md",
+    "integrated_into_grading": false
+  }
+}

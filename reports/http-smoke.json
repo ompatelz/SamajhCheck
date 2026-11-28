@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "transport": "real loopback HTTP",
+  "speech_recognition": "not tested: no human microphone input",
+  "optional_providers": "disabled for this check",
+  "checks": [
+    "server startup and no-key health",
+    "HTML and JavaScript served over HTTP",
+    "session token required",
+    "confirmed first answer and idempotent retry",
+    "first independent answer does not reveal evidence",
+    "complete independent block and final evidence",
+    "delete revokes session access"
+  ]
+}

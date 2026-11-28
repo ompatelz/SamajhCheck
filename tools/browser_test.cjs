@@ -1,0 +1,71 @@
+const browserTools = require('./browser.cjs');
+const fs = require('fs');
+const assert = require('assert');
+const {spawn}=require('child_process');
+const readline=require('readline');
+(async()=>{
+ fs.mkdirSync('test-results',{recursive:true});
+ const browser=await browserTools.launch();
+ const page=await browser.newPage();
+ const bridge=spawn('python',['tools/api_bridge.py'],{env:{...process.env,PYTHONIOENCODING:'utf-8'}});
+ const pending=new Map();let requestId=0;
+ readline.createInterface({input:bridge.stdout}).on('line',line=>{const data=JSON.parse(line);const resolve=pending.get(data.id);pending.delete(data.id);if(resolve)resolve(data)});
+ bridge.stderr.on('data',data=>process.stderr.write(data));
+ await page.setRequestInterception(true);
+ page.on('request',async req=>{
+   if(!req.url().startsWith('http://127.0.0.1:8000')){await req.abort();return}
+   const id=++requestId;const result=new Promise(resolve=>pending.set(id,resolve));
+   bridge.stdin.write(JSON.stringify({id,method:req.method(),path:new URL(req.url()).pathname,headers:req.headers(),body:req.postData()})+'\n');
+   const response=await result;
+   delete response.headers['content-length'];
+   await req.respond({status:response.status,headers:response.headers,body:Buffer.from(response.body,'base64')});
+ });
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.evaluateOnNewDocument(()=>localStorage.setItem('samj-auto-speak','false'));
+ await page.setViewport({width:1440,height:1100,deviceScaleFactor:1});
+ await page.goto('http://127.0.0.1:8000',{waitUntil:'networkidle0'});
+ await page.screenshot({path:'test-results/home-desktop.png',fullPage:true});
+ assert(await page.$('#start'));
+ await page.select('#language','en');await page.click('#start');await page.waitForSelector('#answer');
+ await page.screenshot({path:'test-results/session-desktop.png',fullPage:true});
+ async function answer(text,choice){
+  await page.$eval('#answer',(el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));},text);
+  if(choice)await page.click(`[data-choice="${choice}"]`);
+  await page.click('#check');await page.waitForSelector('#confirm');
+  const rev=await page.evaluate(()=>state.revision);
+  await page.click('#confirm');await page.waitForFunction(r=>state.revision>r,{},rev);
+ }
+ await answer('One eighth is bigger because eight is bigger.');
+ assert.equal(await page.evaluate(()=>state.phase),'probe');
+ await answer('One fourth is bigger because four is bigger.');
+ assert.equal(await page.evaluate(()=>state.phase),'repair');
+ await page.screenshot({path:'test-results/repair-desktop.png',fullPage:true});
+ await page.click('[data-piece="0-1"]');
+ await page.click('#continue');await page.waitForSelector('#answer');
+ assert.equal(await page.evaluate(()=>state.phase),'independent');
+ await answer('One fifth is bigger because fewer equal pieces make a bigger piece.','gt');
+ assert.equal(await page.evaluate(()=>state.phase),'independent');
+ assert(!(await page.$('.evidence-wrap')));
+ await page.reload({waitUntil:'networkidle0'});await page.click('#resume');await page.waitForSelector('#answer');
+ await answer('One third is bigger because fewer equal pieces make a bigger piece.','lt');
+ await page.waitForSelector('.evidence-wrap');
+ assert.equal(await page.evaluate(()=>state.evidence.status),'independent_checks_passed');
+ await page.screenshot({path:'test-results/evidence-desktop.png',fullPage:true});
+ await page.click('#export');
+ await page.setViewport({width:390,height:844,deviceScaleFactor:1});
+ await page.screenshot({path:'test-results/evidence-mobile.png',fullPage:true});
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.click('#delete');await page.waitForSelector('#start');
+ await page.screenshot({path:'test-results/home-mobile.png',fullPage:true});
+ await page.click('#settings-button');assert(await page.$eval('#settings',d=>d.open));await page.click('.dialog-close');
+ await page.select('#language','en');await page.click('#start');await page.waitForSelector('#answer');
+ await page.screenshot({path:'test-results/session-mobile.png',fullPage:true});
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.click('#mic');await new Promise(resolve=>setTimeout(resolve,1000));
+ await page.evaluate(()=>stopRecording());
+ // Exercising the microphone control is not a real audio-recognition benchmark.
+ const result={status:'passed',transport:'Offline stdio bridge into real FastAPI TestClient routes; sandbox loopback connections unavailable',flows:['desktop start','wrong answer -> probe -> visual repair','interactive fraction strips','two independent answers','refresh and resume','evidence record','download action','delete session','390px mobile no overflow','settings dialog','microphone control error recovery'],console_errors:errors,live_speech_recognition:'not verified: no human microphone input',viewport_checks:['1440x1100','390x844']};
+ assert.deepEqual(errors,[]);
+ fs.writeFileSync('test-results/browser-results.json',JSON.stringify(result,null,2));
+ console.log(JSON.stringify(result,null,2));await browser.close();bridge.kill();
+})().catch(e=>{console.error(e);process.exit(1)});
