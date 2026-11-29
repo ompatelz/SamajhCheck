@@ -25,7 +25,11 @@ ROOT=Path(__file__).parent
 load_dotenv(ROOT / ".env", override=False)
 BANK=json.loads((ROOT/'planning/content_bank.json').read_text(encoding='utf-8'))
 BANK=[enrich(item) for item in BANK]
-BY_ID={i['id']:i for i in BANK}
+PRACTICE_BANK=json.loads((ROOT/'planning/practice_bank.json').read_text(encoding='utf-8'))
+PRACTICE_BANK=[enrich(item) for item in PRACTICE_BANK]
+ALL_BANK=BANK+PRACTICE_BANK
+BY_ID={i['id']:i for i in ALL_BANK}
+PRACTICE_SETS=[{'id':0,'label':'Original conversation'}]+[{'id':i,'label':f'Fresh practice · Set {i}'} for i in (1,2,3)]
 DIALOGUE=json.loads((ROOT/'planning/dialogue_content.json').read_text(encoding='utf-8'))
 DB=os.environ.get('SAMJ_DB_PATH') or str(ROOT/'sessions.sqlite3')
 LOCK=threading.RLock()
@@ -59,14 +63,15 @@ def public(state):
     safe={k:v for k,v in item.items() if k not in {'expected','visual_rule','provenance'}} if item else None
     # No keys, interim grades or hidden inference are returned during independent work.
     return {'revision':state['revision'],'objective':state['objective'],'language':state['language'],
+            'practice_set':state.get('practice_set',0),
             'phase':state['phase'],'item':safe,'message':state['message'],
             'independent_index':state['transfer_index']+1,'assistance_count':state['assistance_count'],
             'turns':state['turns'],'repair':DIALOGUE['repair'][state['objective']] if state['phase']=='repair' else None,
-            'evidence':enrich_receipt(state,BANK,receipt(state,BANK)) if state['phase']=='evidence' else None}
+            'evidence':enrich_receipt(state,ALL_BANK,receipt(state,ALL_BANK)) if state['phase']=='evidence' else None}
 
 
 def start_block(state):
-    candidates=[i['id'] for i in BANK if i['objective_id']==state['objective'] and i['stage']=='transfer' and i['id'] not in state['seen']]
+    candidates=[i['id'] for i in ALL_BANK if i['objective_id']==state['objective'] and i.get('practice_set',0)==state.get('practice_set',0) and i['stage']=='transfer' and i['id'] not in state['seen']]
     if len(candidates)<2:
         state.update(phase='evidence',current=None,message='There are no fresh questions left. Here is your partial record.')
         return
@@ -97,6 +102,7 @@ def repair(state,message=None):
 class Start(BaseModel):
     objective:str=Field(pattern='^[UPW]$')
     language:str=Field(default='en',pattern='^(en|hi)$')
+    practice_set:int=Field(default=0,ge=0,le=3)
 
 
 class Interpret(BaseModel):
@@ -158,14 +164,16 @@ async def security(request,call_next):
 def health():
     llm=all(os.environ.get(k) for k in ['INTERPRETER_API_URL','INTERPRETER_API_KEY','INTERPRETER_MODEL'])
     return {'ok':True,'interpreter':'configured AI interpreter' if llm else 'guided local interpretation',
-            'sarvam':bool(os.environ.get('SARVAM_API_KEY')),'content_version':'1.0','retention_hours':24}
+            'sarvam':bool(os.environ.get('SARVAM_API_KEY')),'content_version':'1.1-practice','retention_hours':24,
+            'practice_sets':PRACTICE_SETS,'question_count':len(ALL_BANK)}
 
 
 @app.post('/api/sessions')
 def create(body:Start):
     sid,token=uuid4().hex,secrets.token_urlsafe(32)
-    item=body.objective+'01'
+    item=body.objective+str(body.practice_set)+'1'
     state={'objective':body.objective,'language':body.language,'revision':0,'phase':'initial','current':item,
+           'practice_set':body.practice_set,
            'message':'Explain your answer in your own words.' if body.language=='en' else 'अपने शब्दों में जवाब समझाओ।',
            'events':[],'drafts':{},'commits':{},'seen':[item],'seen_before_block':[],
            'block':0,'transfer':[],'transfer_index':0,'assistance_count':0,'turns':0,'clarifications':0}
@@ -260,7 +268,7 @@ def commit(sid:str,body:Commit,authorization:str|None=Header(default=None)):
                 else:repair(s)
             elif verdict=='correct':start_block(s)
             elif verdict in {'incorrect','mixed'}:
-                s.update(phase='probe',current=s['objective']+'02',message='Let’s check that idea with one more example.' if s['language']=='en' else 'एक और उदाहरण से इसे समझते हैं।')
+                s.update(phase='probe',current=s['objective']+str(s.get('practice_set',0))+'2',message='Let’s check that idea with one more example.' if s['language']=='en' else 'एक और उदाहरण से इसे समझते हैं।')
                 s['seen'].append(s['current'])
             elif s['clarifications']<1:
                 s['clarifications']+=1

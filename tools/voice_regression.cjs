@@ -33,6 +33,7 @@ const assert=require('assert');
  });
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8000',{waitUntil:'networkidle0'});
+ assert.equal(await page.$eval('#practice-set',element=>element.value),'0');
  await page.select('#language','en');await page.click('#start');await page.waitForSelector('#answer');
  const parses=await page.evaluate(()=>({safe:parseVoiceCommand('One sixth is bigger, confirm?'),confirm:parseVoiceCommand('confirm'),hindi:parseVoiceCommand('हाँ सही है।')}));
  assert.equal(parses.safe,null);assert.equal(parses.confirm,'confirm');assert.equal(parses.hindi,'confirm');
@@ -46,10 +47,44 @@ const assert=require('assert');
   await page.click('#mic');
   await page.waitForFunction(()=>!recording);
  }
- await say('One eighth is bigger because eight is bigger.');
+ // A real SpeechRecognition result event is a cumulative list. Repeated stable
+ // segments must not duplicate, and the provisional tail must survive stop.
+ await page.click('#mic');
+ assert.equal(await page.$eval('#check',element=>element.disabled),true);
+ await page.evaluate(()=>{
+  const stable=[{transcript:'One eighth is bigger'}];stable.isFinal=true;
+  const provisional=[{transcript:'because eight is bigger.'}];provisional.isFinal=false;
+  window.syntheticRecognition.onresult({resultIndex:0,results:[stable,provisional]});
+  window.syntheticRecognition.onresult({resultIndex:0,results:[stable,provisional]});
+ });
+ assert.equal(await page.$eval('#transcript-final',element=>element.textContent),'One eighth is bigger');
+ assert.equal(await page.$eval('#transcript-interim',element=>element.textContent),'because eight is bigger.');
+ assert.equal(await page.$eval('#answer',element=>element.value),'');
+ assert.equal(await page.$eval('#transcript-interim',element=>element.getAttribute('aria-live')),'off');
+ await page.setViewport({width:390,height:844,deviceScaleFactor:1});
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.screenshot({path:'test-results/live-transcript-mobile.png',fullPage:true});
+ await page.setViewport({width:1440,height:1100,deviceScaleFactor:1});
+ await page.click('#mic');
  await page.waitForFunction(()=>document.querySelector('#answer').value.includes('One eighth'));
+ assert.equal(await page.$eval('#answer',element=>element.value),'One eighth is bigger because eight is bigger.');
+ assert.equal(await page.$eval('#live-transcript',element=>element.dataset.status),'ready');
  await page.click('#check');await page.waitForSelector('#confirm');
  const original=await page.$eval('#answer',e=>e.value);
+ const originalDraft=await page.evaluate(()=>draft.draft_id);
+ // Noise/service errors may leave a partial preview, but never replace the
+ // previous mathematical answer or its pending confirmation.
+ await page.click('#mic');
+ await page.evaluate(()=>{
+  const noise=[{transcript:'background voices'}];noise.isFinal=false;
+  window.syntheticRecognition.onresult({resultIndex:0,results:[noise]});
+  window.syntheticRecognition.onerror({error:'no-speech'});
+  window.syntheticRecognition.stop();
+ });
+ await page.waitForFunction(()=>!recording);
+ assert.equal(await page.$eval('#answer',element=>element.value),original);
+ assert.equal(await page.evaluate(()=>draft.draft_id),originalDraft);
+ assert.equal(await page.$eval('#live-transcript',element=>element.dataset.status),'interrupted');
  await say('repeat');
  assert.equal(await page.$eval('#answer',e=>e.value),original);
  assert(await page.$('#confirm'));
@@ -73,9 +108,22 @@ const assert=require('assert');
  assert(await page.evaluate(()=>!!session));
  assert(await page.$('#resume'));
  await page.click('#resume');await page.waitForSelector('.evidence-wrap');
+ await page.evaluate(()=>home());
+ await page.select('#practice-set','1');
+ await page.click('#start');await page.waitForSelector('#answer');
+ assert.equal(await page.evaluate(()=>state.practice_set),1);
+ assert.equal(await page.evaluate(()=>state.item.id),'U11');
+ await page.evaluate(()=>showTranscriptPreview({},'capturing','sarvam'));
+ assert.equal(await page.$eval('#live-transcript',element=>element.dataset.provider),'sarvam');
+ assert(await page.$eval('#transcript-placeholder',element=>element.textContent.includes('after you stop')));
+ assert.equal(await page.$eval('#transcript-final',element=>element.textContent),'');
+ await page.evaluate(()=>showTranscriptPreview({},'uploading','sarvam'));
+ assert.equal(await page.$eval('#transcript-status',element=>element.textContent),'Sending the clip');
+ await page.setViewport({width:390,height:844,deviceScaleFactor:1});
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);
  const result={status:'passed',source:'Synthetic SpeechRecognition event injection; no human microphone or provider transcription',
-  checks:['exact command matching','embedded command word ignored','Hindi confirm command','manual stop preserves interim transcript','repeat preserves answer and draft','spoken confirmation','stable event retry after lost commit response','repair-view microphone','spoken continue','spoken finish creates honest partial record','feedback on every final event','expandable feedback','session survives transient resume failure'],page_errors:errors};
+  checks:['exact command matching','embedded command word ignored','Hindi confirm command','manual stop preserves final plus interim transcript','cumulative stable segments are not duplicated','provisional text distinct from recognised words','saved answer unchanged during capture','noise error preserves answer and draft','repeat preserves answer and draft','spoken confirmation','stable event retry after lost commit response','repair-view microphone','spoken continue','spoken finish creates honest partial record','feedback on every final event','expandable feedback','session survives transient resume failure','practice-set selector passed to session','Sarvam clip-mode states do not claim live partial words','mobile transcript preview has no horizontal overflow'],page_errors:errors};
  fs.writeFileSync('test-results/voice-handler-results.json',JSON.stringify(result,null,2));
  console.log(JSON.stringify(result,null,2));await browser.close();bridge.kill();
 })().catch(e=>{console.error(e);process.exit(1)});

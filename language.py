@@ -34,7 +34,11 @@ FRACTION = r'\d+\s*/\s*\d+'
 
 
 def normalize(text):
-    s = unicodedata.normalize('NFKC', text).lower()
+    # Dictation and keyboards can emit a single fraction glyph (e.g. one half).
+    # Expand isolated glyphs only. A mixed number needs a separate parser.
+    glyphs = r'[\u00bc-\u00be\u2150-\u215e]'
+    text = re.sub(r'\d+\s*' + glyphs, ' mixed-number ', text)
+    s = unicodedata.normalize('NFKC', text).lower().replace('\u2044', '/')
     s = ''.join(str(unicodedata.digit(c)) if c.isdigit() else c for c in s)
     for word, number in sorted(NUMBERS.items(), key=lambda x: -len(x[0])):
         suffix = r'(?!\w)'
@@ -97,6 +101,17 @@ def _relation(text, item):
                 continue
         bigger = bool(re.fullmatch(LARGER + r'|>', match['cmp']))
         statements.add(('gt' if bigger else 'lt') if side == 0 else ('lt' if bigger else 'gt'))
+    # Hindi names both quantities before the comparator: "A, B se bada hai".
+    # Verify both against the displayed pair before assigning a direction.
+    comparison = rf'({FRACTION})\s*,?\s+({FRACTION})\s+(?:se|\u0938\u0947)\s+({COMPARATOR})(?!\w)'
+    for match in re.finditer(comparison, s):
+        if re.search(NEGATION, s):
+            continue
+        first, second = _fraction(match[1]), _fraction(match[2])
+        if first == second or (first, second) not in {(left, right), (right, left)}:
+            continue
+        larger = bool(re.fullmatch(LARGER, match[3]))
+        statements.add('gt' if (first == left) == larger else 'lt')
     if len(statements) > 1:
         return None, True
     if statements:
@@ -180,8 +195,14 @@ def interpret(text, item, selected=None):
         result['request_help'] = True
         return result
     if item['kind'] == 'selected_fraction':
-        values = re.findall(FRACTION,_final_correction(s))
-        spoken = values[-1].replace(' ','') if values and _fraction(values[-1]) is not None else None
+        # Compare distinct fractions before accepting a choice from dictation.
+        # Equivalent restatements are fine; conflicting ones need a correction.
+        choice_text = re.split(r'\bbecause\b|\bkyunki\b|\u0915\u094d\u092f\u094b\u0902\u0915\u093f', _final_correction(s))[0]
+        choice_text = re.sub(r'(\d+)\s+out of\s+(\d+)', r'\1/\2', choice_text)
+        values = re.findall(FRACTION, choice_text)
+        fractions = {_fraction(value) for value in values}
+        result['ambiguous'] = len(fractions) > 1 or None in fractions
+        spoken = values[0].replace(' ', '') if values and not result['ambiguous'] else None
     else:
         spoken, result['ambiguous'] = _relation(s,item)
         if item['kind']=='compare_quantity' and re.search(r'need.{0,20}(size|mass)|not given|cannot (decide|compare)|size.{0,20}(pata|chahiye)|नहीं दिया|वज़न.{0,25}(चाहिए|नहीं)',s):

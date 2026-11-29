@@ -20,7 +20,7 @@ Open http://127.0.0.1:8000 in your own browser. `run.ps1` starts the server from
 ## Working features
 
 - Three authored topics: positive unit fractions, selected area, and physical portions of different wholes.
-- 24 exact-answer questions, interactive fraction strips and unit-area grids.
+- 78 exact-answer questions, interactive fraction strips and unit-area grids.
 - Exact opt-in spoken shortcuts for repeat, help, check, confirm, continue and finish; mobile progress and Alt+M recording control.
 - Real browser SpeechRecognition integration, with explicit microphone start/stop, permission/network/no-speech handling and editable transcripts.
 - Optional server-side Sarvam recording/transcription adapter.
@@ -31,6 +31,12 @@ Open http://127.0.0.1:8000 in your own browser. `run.ps1` starts the server from
 - Session evidence, JSON export, browser print/PDF, deletion and recovery after refresh in the same browser tab.
 - Post-session bilingual question-specific feedback, separating exact numerical correctness from the interpreter's reasoning verdict. Actual app-shown explanations are recorded as assistance.
 - A six-slide printable pitch deck at `/pitch`, source deck HTML and demo script under `submission/`.
+
+## Try a second lesson and watch a live transcript
+
+On the home screen choose a topic and practice set. The original set preserves the demo sequence. Three additional sets add 54 questions across the same three fraction concepts, for 78 authored items overall. Each session draws its initial question, follow-up and independent checks from its selected set.
+
+With browser speech enabled, press the mic and watch the live transcript. The browser can revise provisional words as you finish a sentence. Stop, check the wording and confirm the interpreted answer before continuing. Sarvam transcribes the completed clip after you stop. Speech-service availability and real-world Hindi/Hinglish accuracy depend on your browser, provider, microphone and environment.
 
 ## Interpretation modes: understand the distinction
 
