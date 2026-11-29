@@ -52,7 +52,62 @@ async function confirm(){if(busy||!draft)return;setBusy(true);try{update(await a
 function recordingUI(on){recording=on;const b=$('#mic');if(b){b.classList.toggle('recording',on);b.setAttribute('aria-label',on?'Stop recording':'Start recording');$('#record-title').textContent=on?(language==='hi'?'सुन रहे हैं…':'Listening…'):(language==='hi'?'बोलकर समझाओ।':'Tell me what you think.');$('#record-status').textContent=on?'Speak naturally. Tap again when you’re done.':'Tap the mic to speak. Tap again to stop.'}if($('#check'))$('#check').disabled=on||busy;}
 function stopRecording(discard=false){if(discard)speechEpoch++;if(recognition){try{recognition.stop()}catch{}if(discard)recognition=null}if(recorder&&recorder.state==='recording')recorder.stop();if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}clearTimeout(recordTimer);recordingUI(false)}
 async function toggleRecording(){if(recording){stopRecording();return}if(busy)return;stopSpeaking();if(speechProvider==='sarvam'){await recordSarvam();return}const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech){fail('This browser does not support speech recognition. Try Chrome or Edge, configure Sarvam, or type your answer.');return}const epoch=++speechEpoch,recordingRevision=state.revision,recordingSession=session.id;recognition=new Speech();recognition.lang=language==='hi'?'hi-IN':'en-IN';recognition.interimResults=true;recognition.continuous=false;let finalText='',speechText='',initial=$('#answer')?.value||'';recognition.onstart=()=>recordingUI(true);recognition.onresult=event=>{if(epoch!==speechEpoch||state?.revision!==recordingRevision)return;let interim='';for(let i=event.resultIndex;i<event.results.length;i++){if(event.results[i].isFinal)finalText+=event.results[i][0].transcript+' ';else interim+=event.results[i][0].transcript}speechText=(finalText+interim).trim();if($('#record-status'))$('#record-status').textContent=speechText;};recognition.onerror=event=>{if(epoch!==speechEpoch)return;clearTimeout(recordTimer);recordingUI(false);const messages={'not-allowed':'Microphone permission was denied. Allow access in browser settings or type your answer.','audio-capture':'No microphone was found. Connect one or type your answer.','network':'The browser speech service could not connect. Your answer was not graded. Retry or type it.','no-speech':'No clear speech was heard. Try again closer to the microphone.'};fail(messages[event.error]||'Speech stopped. Please retry or type your answer.')};recognition.onend=async()=>{if(epoch!==speechEpoch)return;clearTimeout(recordTimer);recordingUI(false);recognition=null;if(finalText||speechText)await acceptVoiceText(finalText||speechText,'browser-speech',recordingRevision,recordingSession);else if(!finalText&&$('#answer')&&!$('#answer').value){$('#answer').value=initial;toast('No transcript yet. You can retry or type your answer.')}};try{recognition.start();recordTimer=setTimeout(stopRecording,25000)}catch{fail('Could not start recording. Try again or type your answer.')}}
-async function recordSarvam(){const recordingRevision=state.revision,recordingSession=session.id;if(!health.sarvam){fail('Sarvam has no server key yet. Choose browser speech in settings, or type your answer.');return}if(!navigator.mediaDevices||!window.MediaRecorder){fail('Recording is not supported here. Use Chrome/Edge on localhost or HTTPS.');return}try{mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));recorder=mime?new MediaRecorder(mediaStream,{mimeType:mime}):new MediaRecorder(mediaStream);const chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=async()=>{recordingUI(false);mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;const form=new FormData();form.append('audio',new Blob(chunks,{type:recorder.mimeType}),'answer.webm');form.append('language',language==='hi'?'hi-IN':'en-IN');setBusy(true);try{const r=await fetch('/api/transcriptions',{method:'POST',body:form});const data=await r.json();if(!r.ok)throw Error(data.detail||'Transcription failed');if(state?.revision===recordingRevision&&session?.id===recordingSession){setBusy(false);await acceptVoiceText(data.text,'sarvam-speech',recordingRevision,recordingSession)}else toast('Recording finished after the question changed; no answer was recorded.')}catch(e){fail(e.message)}finally{setBusy(false)}};recorder.start();recordingUI(true);recordTimer=setTimeout(stopRecording,25000)}catch{fail('Microphone access failed. Allow access, or type your answer.')}}
+async function recordSarvam() {
+  const revision = state.revision, sessionId = session.id, epoch = ++speechEpoch;
+  if (!health.sarvam) return fail('Sarvam needs a server key. Choose browser speech or type your answer.');
+  if (!navigator.mediaDevices || !window.MediaRecorder) return fail('Recording needs a supported browser on localhost or HTTPS.');
+  let stream;
+  setBusy(true);
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: {
+      noiseSuppression: {ideal: true}, echoCancellation: {ideal: true},
+      autoGainControl: {ideal: true}, channelCount: {ideal: 1}
+    }});
+    if (epoch !== speechEpoch || state?.revision !== revision || session?.id !== sessionId) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    mediaStream = stream;
+    const mime = ['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'].find(type => MediaRecorder.isTypeSupported(type));
+    const clip = mime ? new MediaRecorder(stream, {mimeType: mime}) : new MediaRecorder(stream);
+    recorder = clip;
+    const chunks = [];
+    clip.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    clip.onstop = async () => {
+      stream.getTracks().forEach(track => track.stop());
+      if (mediaStream === stream) mediaStream = null;
+      if (recorder === clip) recorder = null;
+      if (epoch !== speechEpoch) return;
+      clearTimeout(recordTimer);
+      recordingUI(false);
+      const audio = new Blob(chunks, {type: clip.mimeType});
+      if (!audio.size) return fail('No audio was captured. Check your microphone and try again.');
+      const form = new FormData();
+      form.append('audio', audio, 'answer');
+      form.append('language', language === 'hi' ? 'hi-IN' : 'en-IN');
+      setBusy(true);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+      try {
+        const response = await fetch('/api/transcriptions', {method:'POST', body:form, signal:controller.signal});
+        const data = await response.json();
+        if (!response.ok) throw Error(data.detail || 'Transcription failed. Try again.');
+        if (epoch === speechEpoch && state?.revision === revision && session?.id === sessionId) {
+          setBusy(false);
+          await acceptVoiceText(data.text, 'sarvam-speech', revision, sessionId);
+        }
+      } catch (error) {
+        fail(error.name === 'AbortError' ? 'Transcription timed out. Try again or type your answer.' : error.message);
+      } finally { clearTimeout(timer); setBusy(false); }
+    };
+    clip.start();
+    recordingUI(true);
+    recordTimer = setTimeout(stopRecording, 25000);
+  } catch {
+    stream?.getTracks().forEach(track => track.stop());
+    fail('Could not record audio. Check microphone permission or type your answer.');
+  } finally { setBusy(false); }
+}
 function evidence(){stopRecording(true);stopSpeaking();const e=state.evidence;const passed=e.status==='independent_checks_passed',unclear=e.status==='not_enough_independent_evidence';const title=passed?'Look what you worked out.':unclear?'A little more to explore.':'A good place to keep going.';const summary=passed?'You answered these two fresh questions correctly, with consistent reasoning.':unclear?'We don’t have enough clear independent evidence yet. That’s a useful place to start.':'One or more independent answers showed something worth practising.';app.innerHTML=`<div class="evidence-wrap"><div class="evidence-header"><p class="eyebrow">YOUR LEARNING RECORD</p><h1>${title}</h1><p class="small">${summary}</p><span class="pill">${escapeHTML(topics[objective].description)}</span></div><div class="evidence-summary"><div><div class="stat-value">${e.attempted?e.correct+' / '+e.attempted:'—'}</div><div class="stat-label">Independent checks correct</div></div><div><div class="stat-value">${e.assistance_count}</div><div class="stat-label">Help moments</div></div><div><div class="stat-value">${e.events.filter(x=>x.phase!=='help').length}</div><div class="stat-label">Answers explored</div></div></div><div class="section-heading"><h2>Your thinking, step by step.</h2></div><div class="evidence-list">${e.events.length?e.events.map(event=>`<article class="evidence-event"><div class="event-top"><span>${escapeHTML(event.phase==='help'?'Help requested':event.phase==='independent'?'Independent attempt':event.phase==='probe'?'Follow-up':'First explanation')}</span><span>${escapeHTML(event.item_id)} ${event.assisted?'· ASSISTED':''}</span></div><p class="event-quote">“${escapeHTML(event.text)}”</p><p class="event-mode">${escapeHTML(event.input_mode==='browser-speech'?'Browser speech transcript':event.input_mode==='sarvam-speech'?'Sarvam speech transcript':event.input_mode==='control'?'Session control':'Typed / edited response')}${event.interpretation.answer?' · Confirmed answer: '+escapeHTML(displayAnswer(event.interpretation.answer)):''}</p></article>`).join(''):'<p class="small">No answers recorded. You can begin again whenever you’re ready.</p>'}</div><div class="next-card"><p class="eyebrow">A SMALL NEXT STEP</p><p>${escapeHTML(e.next_activity)}</p></div><p class="small">${escapeHTML(e.limitation)}</p><div class="evidence-actions"><button class="primary" id="another">Try another conversation →</button><button class="secondary" id="export">Download record</button><button class="secondary" id="print">Print / PDF</button></div><div style="text-align:center"><button class="text-button" id="delete">Delete this session and its answers</button></div><div class="error" id="error" hidden></div></div>`;$('#another').onclick=home;$('#export').onclick=()=>{const blob=new Blob([JSON.stringify(e,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SamajhCheck-learning-record.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('#print').onclick=()=>window.print();$('#delete').onclick=async()=>{setBusy(true);try{await api('/sessions/'+session.id,'DELETE');session=null;sessionStorage.removeItem('samj-session');home();toast('Session and answers deleted.')}catch(err){fail(err.message)}finally{setBusy(false)}};}
-$('#settings-button').onclick=$('#privacy-button').onclick=()=>{$('#settings').showModal();$('#provider-info').textContent=health.sarvam?'Sarvam is configured on this server.':'Browser speech needs a supported browser and a network connection. Sarvam is not configured.';$('#interpreter-info').textContent='Answer interpretation: '+(health.interpreter||'guided local interpretation')+'. Guided mode recognises a limited set of explicit mathematical phrases and asks when unsure.'};$('#speech-provider').value=speechProvider;$('#speech-provider').onchange=e=>{speechProvider=e.target.value;localStorage.setItem('samj-provider',speechProvider)};$('#auto-speak').checked=autoSpeak;$('#auto-speak').onchange=e=>{autoSpeak=e.target.checked;localStorage.setItem('samj-auto-speak',autoSpeak);if(!autoSpeak)stopSpeaking()};window.addEventListener('pagehide',()=>{stopRecording();stopSpeaking()});
+$('#settings-button').onclick=$('#privacy-button').onclick=()=>{$('#settings').showModal();$('#provider-info').textContent=health.sarvam?'Sarvam is available. Select it for Hinglish transcription with device noise suppression and echo cancellation where supported.':'Browser speech needs a supported browser and a network connection. Sarvam is not configured.';$('#interpreter-info').textContent='Answer interpretation: '+(health.interpreter||'guided local interpretation')+'. Guided mode recognises a limited set of explicit mathematical phrases and asks when unsure.'};$('#speech-provider').value=speechProvider;$('#speech-provider').onchange=e=>{speechProvider=e.target.value;localStorage.setItem('samj-provider',speechProvider)};$('#auto-speak').checked=autoSpeak;$('#auto-speak').onchange=e=>{autoSpeak=e.target.checked;localStorage.setItem('samj-auto-speak',autoSpeak);if(!autoSpeak)stopSpeaking()};window.addEventListener('pagehide',()=>{stopRecording(true);stopSpeaking()});
 (async()=>{try{health=await api('/health')}catch{}try{session=JSON.parse(sessionStorage.getItem('samj-session'))}catch{}home()})();

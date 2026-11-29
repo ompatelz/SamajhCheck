@@ -67,3 +67,12 @@ def test_ai_extraction_and_tapped_answer_conflict_cannot_silently_pass(client, m
                          json={"revision": 0, "text": text, "selected_answer": "gt"})
     assert result.status_code == 200, result.text
     assert result.json()["interpretation"]["ambiguous"] is True
+
+
+@pytest.mark.parametrize("transcript,status", [("[background noise] ...", 422), ("1/8", 200)])
+def test_speech_noise_markers_and_short_fractions(client, monkeypatch, transcript, status):
+    response = httpx.Response(200, json={"transcript": transcript},
+                              request=httpx.Request("POST", "https://provider.example"))
+    fake_provider(monkeypatch, response)
+    result = client.post("/api/transcriptions", files={"audio": ("clip.webm", b"sample", "audio/webm")})
+    assert result.status_code == status

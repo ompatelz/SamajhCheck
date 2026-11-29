@@ -29,7 +29,7 @@ cd C:\workspace\samajhcheck
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Then open http://127.0.0.1:8000 in Chrome or Edge. The current workspace has the required Python dependencies. For another machine, install requirements.txt first. Use an environment variable rather than putting keys into frontend files. `.env.example` is documentation and is not automatically loaded.
+Then open http://127.0.0.1:8000 in Chrome or Edge. The current workspace has the required Python dependencies. For another machine, install requirements.txt first. Use an environment variable rather than putting keys into frontend files. `.env.example` is a template. Copy it to .env for local credentials and restart the server.
 
 ## Next concrete steps
 

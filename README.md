@@ -44,7 +44,7 @@ $env:INTERPRETER_API_KEY = 'YOUR-LOCAL-KEY'
 $env:INTERPRETER_MODEL = 'YOUR-MODEL'
 ```
 
-This adapter expects an HTTPS, chat-completions-compatible endpoint with JSON response-format support. No provider key is included; no paid call is made without explicit configuration. The adapter validates output fields and exact evidence quotes; mathematical correctness and session state remain in code. **Real model calls have not been tested here.** Validate your provider/model before relying on it. The `.env.example` documents variables; the app does not automatically load a `.env` file.
+This adapter expects an HTTPS, chat-completions-compatible endpoint with JSON response-format support. No provider key is included; no paid call is made without explicit configuration. The adapter validates output fields and exact evidence quotes; mathematical correctness and session state remain in code. **Real model calls have not been tested here.** Validate your provider/model before relying on it. The `.env.example` documents variables; the app reads a local `.env` file on startup; existing server environment variables take precedence.
 
 ## Voice configuration
 
@@ -98,3 +98,7 @@ GitHub Actions runs API and mathematical checks, a live HTTP session, frontend s
 ## First training experiment
 
 An optional CPU model has been trained on pinned, author-published MathDial data: 8,920 training turns and 2,935 held-out turns, with no shared question IDs. It predicts a next teacher-move category, not learner correctness. Accuracy is 28.72% versus 39.01% for the majority baseline; macro F1 is 0.2813 versus 0.1403. It remains experimental and outside the app. Weights, attribution and full results are tracked under `ml/`; see [reproduction steps](docs/TRAINING.md) and [model card](ml/MODEL_CARD.md).
+
+## Enable voice and AI locally
+
+Copy .env.example to .env if you do not already have one. Fill in SARVAM_API_KEY for speech, plus INTERPRETER_API_URL (full HTTPS chat completions endpoint), INTERPRETER_API_KEY and INTERPRETER_MODEL for interpretation. Restart the server. Select Sarvam in Speech and privacy settings before recording. The browser requests device noise suppression, echo cancellation, automatic gain and mono capture on the Sarvam path. Availability depends on the device. Browser SpeechRecognition manages its own capture. Neither path guarantees speaker isolation in a crowd.
