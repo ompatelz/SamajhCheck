@@ -122,7 +122,18 @@ async def security(request,call_next):
         return __import__('starlette.responses',fromlist=['JSONResponse']).JSONResponse({'detail':'Request too large. Use a short recording.'},413)
     if request.url.path.startswith('/api/') and request.method not in {'GET','HEAD'}:
         origin=request.headers.get('origin')
-        if origin and origin!=str(request.base_url).rstrip('/'):
+        allowed_origins = {str(request.base_url).rstrip('/')}
+        public_origin = os.getenv('SAMJ_PUBLIC_ORIGIN', '').strip().rstrip('/')
+        if public_origin:
+            allowed_origins.add(public_origin)
+        codespace = os.getenv('CODESPACE_NAME')
+        domain = os.getenv('GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN')
+        if codespace and domain:
+            allowed_origins.add(f'https://{codespace}-8000.{domain}')
+        # Browsers set Fetch Metadata themselves. It preserves the page's actual
+        # origin relationship even when a reverse proxy rewrites the Host.
+        same_origin_fetch = request.headers.get('sec-fetch-site') == 'same-origin'
+        if origin and (origin == 'null' or (origin not in allowed_origins and not same_origin_fetch)):
             return __import__('starlette.responses',fromlist=['JSONResponse']).JSONResponse({'detail':'Origin not permitted'},403)
         peer=request.client.host if request.client else 'local'
         window=int(time.time()/60)
