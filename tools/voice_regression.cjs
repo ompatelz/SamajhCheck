@@ -113,6 +113,16 @@ const assert=require('assert');
  await page.click('#start');await page.waitForSelector('#answer');
  assert.equal(await page.evaluate(()=>state.practice_set),1);
  assert.equal(await page.evaluate(()=>state.item.id),'U11');
+ await page.click('#mic');
+ await page.evaluate(()=>{
+  const partial=[{transcript:'One third is larger'}];partial.isFinal=false;
+  window.syntheticRecognition.onresult({resultIndex:0,results:[partial]});
+  const answer=document.querySelector('#answer');answer.value='My typed correction stays';answer.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ await page.click('#mic');
+ await page.waitForFunction(()=>!recording&&document.querySelector('#live-transcript').dataset.status==='ready');
+ assert.equal(await page.$eval('#answer',element=>element.value),'My typed correction stays');
+ assert(await page.$eval('#transcript-note',element=>element.textContent.includes('typed correction was kept')));
  await page.evaluate(()=>showTranscriptPreview({},'capturing','sarvam'));
  assert.equal(await page.$eval('#live-transcript',element=>element.dataset.provider),'sarvam');
  assert(await page.$eval('#transcript-placeholder',element=>element.textContent.includes('after you stop')));
@@ -123,7 +133,7 @@ const assert=require('assert');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);
  const result={status:'passed',source:'Synthetic SpeechRecognition event injection; no human microphone or provider transcription',
-  checks:['exact command matching','embedded command word ignored','Hindi confirm command','manual stop preserves final plus interim transcript','cumulative stable segments are not duplicated','provisional text distinct from recognised words','saved answer unchanged during capture','noise error preserves answer and draft','repeat preserves answer and draft','spoken confirmation','stable event retry after lost commit response','repair-view microphone','spoken continue','spoken finish creates honest partial record','feedback on every final event','expandable feedback','session survives transient resume failure','practice-set selector passed to session','Sarvam clip-mode states do not claim live partial words','mobile transcript preview has no horizontal overflow'],page_errors:errors};
+  checks:['exact command matching','embedded command word ignored','Hindi confirm command','manual stop preserves final plus interim transcript','cumulative stable segments are not duplicated','provisional text distinct from recognised words','saved answer unchanged during capture','noise error preserves answer and draft','typed correction during capture is not overwritten','repeat preserves answer and draft','spoken confirmation','stable event retry after lost commit response','repair-view microphone','spoken continue','spoken finish creates honest partial record','feedback on every final event','expandable feedback','session survives transient resume failure','practice-set selector passed to session','Sarvam clip-mode states do not claim live partial words','mobile transcript preview has no horizontal overflow'],page_errors:errors};
  fs.writeFileSync('test-results/voice-handler-results.json',JSON.stringify(result,null,2));
  console.log(JSON.stringify(result,null,2));await browser.close();bridge.kill();
 })().catch(e=>{console.error(e);process.exit(1)});

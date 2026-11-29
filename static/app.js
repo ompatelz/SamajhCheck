@@ -11,7 +11,7 @@ const micSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" widt
 const frac=v=>{const [n,d]=String(v).split('/');return d?`<span class="fraction" aria-label="${escapeHTML(n)} over ${escapeHTML(d)}"><span>${escapeHTML(n)}</span><span>${escapeHTML(d)}</span></span>`:escapeHTML(v)};
 function toast(text){$('#toast').textContent=text;$('#toast').hidden=false;setTimeout(()=>$('#toast').hidden=true,4500)}
 function fail(text){const e=$('#error');if(e){e.textContent=text;e.hidden=false;}else toast(text)}
-function setBusy(value){busy=value;app.querySelectorAll('button').forEach(b=>b.disabled=value);}
+function setBusy(value){busy=value;app.setAttribute('aria-busy',String(value));app.querySelectorAll('button').forEach(b=>b.disabled=value);for(const selector of ['#check','#confirm']){const button=$(selector);if(button)button.disabled=Boolean(value||recording||recognition);}}
 async function api(path,method='GET',body) {
   const headers={};
   if(body!==undefined)headers['Content-Type']='application/json';
@@ -49,7 +49,7 @@ function displayAnswer(value){if(!value)return language==='hi'?'जवाब स
 async function check(){if(busy)return;stopRecording();stopSpeaking();const text=$('#answer').value.trim();if(!text){fail('Please explain your answer first. A short reason in your own words is enough.');return}setBusy(true);try{const result=await api('/sessions/'+session.id+'/interpretations','POST',{text,revision:state.revision,selected_answer:selected||null,input_mode:mode});draft=result;const i=result.interpretation;if(i.request_help){await actionAfterBusy('help');return}$('#confirmation').innerHTML=`<div class="confirm-box"><h3>${language==='hi'?'क्या मैंने सही समझा?':'Did I hear you correctly?'}</h3><blockquote>“${escapeHTML(text)}”</blockquote><div class="confirm-answer">${escapeHTML(displayAnswer(i.answer))}</div><div class="answer-actions"><button class="text-button" id="edit">${language==='hi'?'नहीं, बदलना है':'Let me change that'}</button><button class="primary" id="confirm">${i.answer?(language==='hi'?'हाँ, यही कहा':'Yes, that’s what I said'):(language==='hi'?'फिर कोशिश करें':'Try to clarify')} →</button></div></div>`;$('#edit').onclick=()=>{$('#confirmation').innerHTML='';draft=null;$('#answer').focus()};$('#confirm').onclick=confirm;$('#confirmation').scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){fail(e.message)}finally{setBusy(false)}}
 async function actionAfterBusy(name){busy=false;await action(name)}
 async function confirm(){if(busy||!draft)return;setBusy(true);try{update(await api('/sessions/'+session.id+'/answers','POST',{draft_id:draft.draft_id,event_id:(draft.event_id ||= uuid()),revision:state.revision}))}catch(e){fail(e.message)}finally{setBusy(false)}}
-function recordingUI(on){recording=on;const b=$('#mic');if(b){b.classList.toggle('recording',on);b.setAttribute('aria-label',on?'Stop recording':'Start recording');$('#record-title').textContent=on?(language==='hi'?'सुन रहे हैं…':'Listening…'):(language==='hi'?'बोलकर समझाओ।':'Tell me what you think.');$('#record-status').textContent=on?'Speak naturally. Tap again when you’re done.':'Tap the mic to speak. Tap again to stop.'}if($('#check'))$('#check').disabled=on||busy;}
+function recordingUI(on){recording=on;const b=$('#mic');if(b){b.classList.toggle('recording',on);b.setAttribute('aria-label',on?'Stop recording':'Start recording');$('#record-title').textContent=on?(language==='hi'?'सुन रहे हैं…':'Listening…'):(language==='hi'?'बोलकर समझाओ।':'Tell me what you think.');$('#record-status').textContent=on?'Speak naturally. Tap again when you’re done.':'Tap the mic to speak. Tap again to stop.'}for(const selector of ['#check','#confirm']){const button=$(selector);if(button)button.disabled=Boolean(on||busy||recognition);}}
 function stopRecording(discard=false){if(discard)speechEpoch++;if(recognition){try{recognition.stop()}catch{}if(discard)recognition=null}if(recorder&&recorder.state==='recording')recorder.stop();if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}clearTimeout(recordTimer);recordingUI(false)}
 async function toggleRecording() {
   if (recording) return stopRecording();
@@ -59,6 +59,7 @@ async function toggleRecording() {
   const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Speech) return fail(ui('Speech is unavailable here. Try Chrome/Edge or type your answer.', 'यहाँ बोलकर जवाब उपलब्ध नहीं है। Chrome/Edge आज़माओ, या लिखो।'));
   const epoch = ++speechEpoch, revision = state.revision, sessionId = session.id;
+  const initialAnswer = $('#answer')?.value ?? null;
   const current = new Speech(); recognition = current;
   current.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
   current.interimResults = true; current.continuous = false;
@@ -87,27 +88,33 @@ async function toggleRecording() {
   };
   current.onend = async () => {
     if (epoch !== speechEpoch || ended) return;
-    ended = true; clearTimeout(recordTimer); recordingUI(false);
+    ended = true; clearTimeout(recordTimer);
     if (recognition === current) recognition = null;
+    recordingUI(false);
     if (failed) return;
     if (!parts.combined) {
       showTranscriptPreview(parts, 'interrupted', 'browser');
       return toast(ui('No transcript yet. Your previous answer is unchanged.', 'अभी शब्द नहीं मिले। पिछला जवाब नहीं बदला है।'));
     }
     showTranscriptPreview(parts, 'ready', 'browser');
+    if (initialAnswer !== null && $('#answer')?.value !== initialAnswer && !parseVoiceCommand(parts.combined)) {
+      $('#transcript-note').textContent = ui('Your typed correction was kept. The recognised transcript is above for review.', 'तुम्हारा लिखा सुधार रखा गया है। सुने गए शब्द ऊपर जाँचने के लिए हैं।');
+      return;
+    }
     await acceptVoiceText(parts.combined, 'browser-speech', revision, sessionId);
   };
   try {
     current.start();
     recordTimer = setTimeout(() => stopRecording(), 25000);
   } catch {
-    failed = true; recordingUI(false); showTranscriptPreview(parts, 'error', 'browser');
+    failed = true; if (recognition === current) recognition = null; recordingUI(false); showTranscriptPreview(parts, 'error', 'browser');
     fail(ui('Could not start recording. Your previous answer is unchanged.', 'रिकॉर्डिंग शुरू नहीं हुई। पिछला जवाब नहीं बदला है।'));
   }
 }
 
 async function recordSarvam() {
   const revision = state.revision, sessionId = session.id, epoch = ++speechEpoch;
+  const initialAnswer = $('#answer')?.value ?? null;
   if (!health.sarvam) return fail(ui('Sarvam needs a server key. Choose browser speech or type.', 'Sarvam की कुंजी सेट नहीं है। ब्राउज़र की आवाज़ चुनो, या लिखो।'));
   if (!navigator.mediaDevices || !window.MediaRecorder) return fail(ui('Recording needs a supported browser on localhost or HTTPS.', 'रिकॉर्डिंग के लिए localhost या HTTPS पर समर्थित ब्राउज़र चाहिए।'));
   let stream, clipFailed = false;
@@ -159,6 +166,10 @@ async function recordSarvam() {
           const text = String(data.text || '').trim();
           if (!text) throw Error('No clear speech was returned. Your previous answer is unchanged.');
           showTranscriptPreview({finalText:text}, 'ready', 'sarvam');
+          if (initialAnswer !== null && $('#answer')?.value !== initialAnswer && !parseVoiceCommand(text)) {
+            $('#transcript-note').textContent = ui('Your typed correction was kept. The returned transcript is above for review.', 'तुम्हारा लिखा सुधार रखा गया है। सेवा से मिले शब्द ऊपर जाँचने के लिए हैं।');
+            return;
+          }
           setBusy(false); await acceptVoiceText(text, 'sarvam-speech', revision, sessionId);
         }
       } catch (error) {
