@@ -15,3 +15,57 @@
 .tile i+i,.squares i+i{display:none}.chocolate{background:#f5e5ed}.chocolate i{width:50px;height:30px;background:linear-gradient(to right,#704331 50%,#ba8766 50%);border:2px solid #634331}.chocolate i+i{width:32px}.squares{background:#eae8fa}.squares i{background-size:40% 40%,40% 40%,100% 100%;background-color:#d9e5dc}
 @media(max-width:760px){.lesson-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.site-header .beta{display:none}}
 @media(max-width:540px){.workshop{grid-template-columns:1fr;gap:.7rem}.workshop h1 br{display:none}.workshop h1 em:before{content:" "}.workshop p{margin:.5rem 0}.site-header{height:66px}.lesson-picture{height:65px}}
+/* Maths playroom: ink outlines keep the shapes distinct on every surface. */
+:root {
+  --ink: #231d44;
+  --paper: #fffbef;
+  --muted: #504967;
+  --green: #43319c;
+  --line: #c9c3d3;
+  --play-ink: #251d49;
+  --sun: #ffcf42;
+}
+.site-header { background: #fffdf5; border-bottom: 2px solid var(--play-ink); }
+.workshop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #43319c;
+  color: white;
+  border: 2px solid var(--play-ink);
+  box-shadow: 0 5px 0 var(--play-ink);
+}
+.workshop::before {
+  content: ""; position: absolute; inset: auto auto -85px -60px;
+  width: 230px; height: 165px; z-index: -1; transform: rotate(-18deg);
+  background: repeating-linear-gradient(90deg,transparent 0 12px,#614fb6 12px 18px);
+}
+.workshop h1, .section-heading h2, .decimal-play h1 {
+  font-family: ui-rounded,"Trebuchet MS",system-ui,sans-serif;
+  font-weight: 850; letter-spacing: -.045em;
+}
+.workshop h1 {color: white}.workshop h1 em { color: #ffdf61; font-style: normal; }
+.workshop p {color:#fff;max-width:36ch}
+#roti-demo {background:#ffdf71;border:2px solid var(--play-ink);color:var(--play-ink);box-shadow:4px 4px 0 #231951}
+.roti-wheel {box-shadow:0 0 0 6px #fff9df,0 0 0 8px var(--play-ink);margin:10px auto 15px}
+.roti-wheel,.roti i {background:repeating-conic-gradient(#71401b 0 2deg,transparent 2deg var(--slice)),conic-gradient(#ae4b13 var(--slice),#ffe3a1 0)}
+#roti-demo button {border:2px solid var(--play-ink);background:#fffdf7;color:var(--play-ink);font-weight:700}
+#roti-demo button[aria-pressed=true] {background:var(--play-ink);color:white;text-decoration:underline;text-underline-offset:3px}
+.lesson-tile {position:relative;border:2px solid var(--play-ink);box-shadow:0 3px 0 var(--play-ink);color:var(--play-ink);background:white}
+.lesson-tile[aria-pressed=true] {border-color:var(--play-ink);box-shadow:0 4px 0 var(--play-ink);background:#fff1bc}
+.lesson-tile[aria-pressed=true] .lesson-picture::after {content:"✓";position:absolute;right:15px;top:15px;background:var(--play-ink);color:white;border-radius:50%;width:24px;line-height:24px;text-align:center}
+.lesson-picture {height:100px}
+.roti {background:#ffbd39}.tile {background:#45d8bd}.chocolate {background:#ff96b6}.squares {background:#b6a4ff}
+.tile i,.squares i {outline:2px solid var(--play-ink);transform:rotate(-4deg);background-image:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#33294f 0 25%),repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#33294f 0 25%),linear-gradient(#00756d 50%,#fffdf7 50%)}
+.squares i {background-size:40% 100%,100% 40%,100% 100%}
+.chocolate i {height:36px;transform:rotate(-6deg);box-shadow:2px 3px 0 #693929}
+.primary,.decimal-play #lesson button {background:#43319c;color:white;font-weight:700;border:2px solid var(--play-ink);box-shadow:0 3px 0 var(--play-ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {outline:3px solid #102c69;outline-offset:3px;box-shadow:0 0 0 3px white}
+@media(hover:hover){.lesson-tile:hover{transform:translateY(-2px)}}
+.decimal-play {color:var(--ink);background:var(--paper)}
+.decimal-play h1 {color:#43319c;line-height:1.1}
+.decimal-play #lesson {border:2px solid var(--play-ink);box-shadow:4px 4px 0 #d4c8f3}
+.decimal-play .steps [aria-current=step] {background:#ffdf71;border-color:var(--play-ink);border-radius:8px 8px 0 0}
+.decimal-play .grid {background:#5f536f}.decimal-play .grid .on {background:#006d68}
+.decimal-play input[type=range] {accent-color:#43319c}
+@media(max-width:540px){.lesson-picture{height:76px}.workshop h1{font-size:clamp(2rem,9vw,3rem)}}
